@@ -9,8 +9,6 @@ Phải có UniKey chạy trong Windows, và UniKeySync giữ nó cùng chế đ�
 ## Cần có
 - LinOffice bản Flatpak (đã thử với 3.3.0, Windows 11 25H2).
 - Trên Ubuntu: [unikey-ubuntu](https://github.com/Nghoangmin1/unikey-ubuntu), bản có ghi file `~/.config/unikey-vn/mode`.
-- Trong Windows: đúng [UniKey](https://www.unikey.org) **4.6 RC2 64-bit**, đặt ở `C:\Program Files\UniKey` và cho chạy cùng Windows.
-  Phím chuyển là Ctrl+Shift, tắt chế độ riêng cho từng ứng dụng (`PerAppMode=0` trong `HKCU\Software\PkLong\UniKey`).
 
 ## Cài đặt
 Lưu bài và đóng Office trước, vì Windows chỉ cho một phiên kết nối.
@@ -20,7 +18,13 @@ git clone https://github.com/Nghoangmin1/unikey-linoffice.git
 unikey-linoffice/install.sh
 ```
 
-Mã C# được dịch ngay trong Windows bằng trình dịch có sẵn của .NET Framework, repo không kèm file chạy.
+Lệnh này làm hai việc trong Windows:
+1. Cài [UniKey](https://www.unikey.org) 4.6 RC2 64-bit nếu chưa có: tải từ unikey.org, kiểm tra SHA-256, đặt sẵn Telex, Unicode,
+   Ctrl+Shift và chạy cùng Windows. Nếu `C:\Program Files\UniKey` đã có UniKey thì giữ nguyên cả bản cài lẫn cấu hình;
+   khi đó phím chuyển nên là Ctrl+Shift và `PerAppMode=0` trong `HKCU\Software\PkLong\UniKey`.
+2. Cài UniKeySync.
+
+Mã C# được dịch ngay trong Windows bằng trình dịch có sẵn của .NET Framework. Repo không kèm file chạy nào, kể cả của UniKey.
 
 ## Cách hoạt động
 Hai bên dùng chung file `~/.config/unikey-vn/mode`, chứa một chữ `V` hoặc `E`. Windows thấy nó qua `\\tsclient\home`.
@@ -37,6 +41,14 @@ Chạy trong PowerShell của Windows:
 Stop-Process -Name UniKeySync
 Remove-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run UniKeySync
 Remove-Item "$env:ProgramFiles\UniKey\UniKeySync.exe"
+```
+
+Gỡ luôn cả UniKey:
+
+```powershell
+Stop-Process -Name UniKeyNT
+Remove-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run UniKey
+Remove-Item -Recurse "$env:ProgramFiles\UniKey", HKCU:\Software\PkLong\UniKey
 ```
 
 Đây là công cụ viết riêng, không thuộc dự án UniKey hay LinOffice.
